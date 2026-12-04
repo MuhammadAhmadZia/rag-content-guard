@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "rag-content-guard: Find hidden instructions and poisoned documents before they reach your RAG index or AI agent"
+version: 0.1.0
+date-released: "2026-12-17"
+license: MIT
+type: software
+authors:
+  - family-names: Zia
+    given-names: Muhammad Ahmad
+    affiliation: "Department of Computer Science & IT, The University of Lahore"
+    orcid: "https://orcid.org/0000-0002-3208-6246"
+    website: "https://www.ahmadzia.com"
+repository-code: "https://github.com/MuhammadAhmadZia/rag-content-guard"
+url: "https://www.ahmadzia.com/tools/rag-content-guard"
+keywords:
+  - indirect prompt injection
+  - rag poisoning
+  - prompt injection for ai agents
+  - hidden prompt detection
+  - ascii smuggling
