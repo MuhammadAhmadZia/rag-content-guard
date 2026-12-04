@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rag-content-guard"
+version = "0.1.0"
+description = "Find hidden instructions, poisoned documents and AI lures in content before it reaches a RAG index or AI agent: white-text and CSS-hidden prompts in HTML, Word and PDF, invisible Unicode, fake chat delimiters, exfiltration links, review spam aimed at AI shopping agents, retrieval bait. No dependencies."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Muhammad Ahmad Zia", email = "muhammad.zia@cs.uol.edu.pk" }]
+keywords = ["rag", "prompt-injection", "indirect-prompt-injection", "llm-security", "ai-security", "data-poisoning",
+            "langchain", "llamaindex", "hidden-text", "ascii-smuggling", "pdf", "ecommerce", "reviews", "guardrails"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Operating System :: OS Independent",
+  "Topic :: Security",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Text Processing :: Filters",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+test-real = ["pytest>=7", "python-docx", "reportlab", "fpdf2"]
+
+[project.scripts]
+rag-content-guard = "rag_content_guard.cli:main"
+
+[project.urls]
+Homepage = "https://www.ahmadzia.com/tools/rag-content-guard"
+Source = "https://github.com/MuhammadAhmadZia/rag-content-guard"
+Issues = "https://github.com/MuhammadAhmadZia/rag-content-guard/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rag_content_guard"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

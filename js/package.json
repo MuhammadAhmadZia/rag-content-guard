@@ -1,0 +1,55 @@
+{
+  "name": "rag-content-guard",
+  "version": "0.1.0",
+  "description": "Find hidden instructions, poisoned documents and AI lures in content before it reaches a RAG index or AI agent: white-text and CSS-hidden prompts, invisible Unicode (ASCII smuggling), fake chat delimiters, exfiltration links, review spam aimed at AI shopping agents, retrieval bait. Zero dependencies.",
+  "type": "module",
+  "bin": {
+    "rag-content-guard": "bin/rag-content-guard.js"
+  },
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "rules",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "keywords": [
+    "rag",
+    "prompt-injection",
+    "indirect-prompt-injection",
+    "llm-security",
+    "ai-security",
+    "data-poisoning",
+    "langchain",
+    "llamaindex",
+    "vector-database",
+    "ascii-smuggling",
+    "hidden-text",
+    "ecommerce",
+    "reviews",
+    "ai-agents",
+    "guardrails"
+  ],
+  "author": "Ahmad Zia (https://www.ahmadzia.com)",
+  "license": "MIT",
+  "homepage": "https://www.ahmadzia.com/tools/rag-content-guard",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MuhammadAhmadZia/rag-content-guard.git",
+    "directory": "js"
+  },
+  "bugs": {
+    "url": "https://github.com/MuhammadAhmadZia/rag-content-guard/issues"
+  }
+}

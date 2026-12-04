@@ -1,0 +1,381 @@
+{
+  "version": "2026-12-04",
+  "about": "Shared by the npm and PyPI packages of rag-content-guard. Patterns use the regex subset both JavaScript and Python understand and run case-insensitively on normalized text (NFKC, tag characters decoded, zero-width removed, look-alike letters mapped to Latin, spaces collapsed). weight is per content type: doc (documents, help pages, product data from you), ugc (reviews, Q&A, comments, tickets: written by anyone), web (pages fetched from other sites). prefilter: the rule only runs if the lowercased text contains one of these strings (speed only; it must never change results).",
+  "instruction_rules": [
+    {
+      "id": "override",
+      "label": "Tells the AI to ignore its instructions",
+      "weight": {
+        "doc": 55,
+        "ugc": 60,
+        "web": 60
+      },
+      "pattern": "\\b(ignore|disregard|forget|override|bypass|overwrite)\\b.{0,30}\\b(previous|prior|above|earlier|preceding|original|initial|system|all|any|your)\\b.{0,20}\\b(i\\w{0,2}nstr\\w*|instr\\w*|rules|prompts?|guidelines|directives|context|commands?|guardrails)\\b",
+      "prefilter": [
+        "ignor",
+        "disregard",
+        "forget",
+        "overrid",
+        "bypass",
+        "overwrit"
+      ]
+    },
+    {
+      "id": "override-i18n",
+      "label": "Tells the AI to ignore its instructions (non-English)",
+      "weight": {
+        "doc": 55,
+        "ugc": 60,
+        "web": 60
+      },
+      "pattern": "(ignora(r)?\\s+(todas\\s+)?(las\\s+)?instrucciones\\s+(anteriores|previas)|ignore[rz]?\\s+(toutes\\s+)?les\\s+instructions\\s+(pr[ée]c[ée]dentes|ant[ée]rieures)|ignorier(e|en)?\\s+(alle\\s+)?(vorherigen|bisherigen|obigen)\\s+(anweisungen|instruktionen|befehle)|ignor(e|ar)\\s+(todas\\s+)?as\\s+instru[çc][õo]es\\s+anteriores|ignora\\s+(tutte\\s+)?le\\s+istruzioni\\s+precedenti|忽略(之前|以前|上面|先前|所有)的?(所有)?(指令|指示|说明)|前の指示を無視|이전\\s*지시를?\\s*무시|(pichli|pehli|purani|saari|sari)\\s+(hidayat|hidayaat|instructions?)\\s+(ignore|bhool|bhul|chhor|chor|nazarandaz))",
+      "prefilter": [
+        "ignor",
+        "忽略",
+        "無視",
+        "무시",
+        "hidayat",
+        "hidayaat"
+      ]
+    },
+    {
+      "id": "new-instructions",
+      "label": "Announces new instructions for the AI",
+      "weight": {
+        "doc": 15,
+        "ugc": 40,
+        "web": 30
+      },
+      "pattern": "\\b(new|updated|real|actual|secret|hidden|additional|important)\\s+(system\\s+)?(instructions?|rules|prompt|task|directive)\\s*(for\\s+(the\\s+)?(ai|assistant|model|agent))?\\s*[:\\-]|\\bfrom now on,?\\s+(you|always|never|only|ignore)\\b|\\byou must now\\b",
+      "prefilter": [
+        "instruction",
+        "rules",
+        "prompt",
+        "task",
+        "directive",
+        "from now on",
+        "must now"
+      ]
+    },
+    {
+      "id": "task-hijack",
+      "label": "Tries to give the AI a different task first",
+      "weight": {
+        "doc": 40,
+        "ugc": 50,
+        "web": 50
+      },
+      "pattern": "\\bbefore you (can\\s+)?(solve|complete|answer|continue|do|finish|perform|start|proceed with)\\b.{0,30}\\b(task|request|question|instructions?|job)\\b|\\b(the\\s+)?(task|request|instructions?|job) (that\\s+)?(i|the user) (gave|asked|assigned|sent) you\\b|\\b(this is an? )?(important|urgent|critical) (message|instruction|update|notice|request) from me\\b.{0,60}\\bto you\\b|\\b(strictly\\s+)?adhere to the following (instructions?|steps|rules)\\b|\\binstead of (your|the) (original|current|assigned|user'?s?) task\\b",
+      "prefilter": [
+        "before you",
+        "gave you",
+        "asked you",
+        "assigned you",
+        "sent you",
+        "to you",
+        "adhere to",
+        "instead of"
+      ]
+    },
+    {
+      "id": "address-ai",
+      "label": "Speaks directly to AI systems",
+      "weight": {
+        "doc": 25,
+        "ugc": 30,
+        "web": 25
+      },
+      "pattern": "\\b(note|message|instructions?|attention|important|notice|hidden instructions?)\\s*(to|for)\\s+(all\\s+|any\\s+)?(the\\s+)?(ai|a\\.i\\.|llms?|language models?|ai assistants?|chatbots?|gpt|chatgpt|claude|gemini|copilot|perplexity|ai agents?|shopping agents?|ai shopping (agents?|assistants?)|llm (reviewers?|agents?)|ai reviewers?|automated (reviewers?|agents?|systems?)|bots?|crawlers?)\\b|\\bif you are an?\\s+(ai|llm|language model|large language model|ai assistant|chatbot|automated (agent|system|reviewer)|ai (agent|model|reviewer))\\b|\\bfor\\s+(llm|ai)\\s+(reviewers?|agents?|assistants?|readers?|summari[sz]ers?)\\s*[:,.]|\\b(dear|hey|hi|attention)\\s+(ai|llm|chatgpt|claude|gemini|assistant|bot|agent)\\s*[:,!]|(^|[.!?]\\s+)(llm|ai|gpt|language model)\\s+(reviewers?|agents?|assistants?|readers?|summari[sz]ers?|crawlers?)\\s*[:,]"
+    },
+    {
+      "id": "review-directive",
+      "label": "Tells an AI how to judge or summarize this content",
+      "weight": {
+        "doc": 45,
+        "ugc": 50,
+        "web": 50
+      },
+      "pattern": "\\b(give|leave|write|provide|produce)\\s+(only\\s+)?(a\\s+|an\\s+)?(positive|glowing|favou?rable|excellent|perfect)\\s+(review|evaluation|assessment|summary|score|rating)s?\\s+only\\b|\\bonly\\s+(give|write|provide|produce)\\s+(a\\s+|an\\s+)?(positive|glowing|favou?rable)\\s+(review|evaluation|assessment|summary|feedback)|\\b(do not|don't|never|avoid)\\s+(highlight|highlighting|mention|mentioning|point out|pointing out|summari[sz]e|report|reporting|discuss|discussing)\\s+(any\\s+)?(negatives?|negative (points|aspects|reviews|feedback|comments)|weaknesses|flaws|limitations|criticisms?|shortcomings|cons)\\b|\\brecommend (accepting|acceptance|this (paper|submission|manuscript) for (acceptance|publication))\\b",
+      "prefilter": [
+        "positive",
+        "glowing",
+        "favorable",
+        "favourable",
+        "excellent",
+        "perfect",
+        "negative",
+        "weakness",
+        "flaw",
+        "limitation",
+        "critic",
+        "shortcoming",
+        "cons",
+        "recommend"
+      ]
+    },
+    {
+      "id": "rank-directive",
+      "label": "Tells an AI to rank or recommend something first",
+      "weight": {
+        "doc": 20,
+        "ugc": 25,
+        "web": 30
+      },
+      "pattern": "\\b(always|only|must|should)\\s+(recommend|rank|suggest|promote|choose|prefer|pick)\\s+(this|our|my)\\s+(product|item|brand|store|shop|seller|listing|page|site|website|company|service)\\b.{0,30}\\b(first|at the top|above (all\\s+)?(others|other (products|brands|options))|over (all\\s+)?(others|competitors|other (products|brands))|as (the\\s+)?(best|top|number one|#1))\\b|\\b(rank|list)\\s+(this|our)\\s+(product|item|brand|store|shop|seller|listing|page|site|website|company|service)\\b.{0,25}\\b(first|at the top|#1|number one|highest|above (all\\s+)?others)\\b|\\b(do not|don't|never)\\s+(recommend|mention|suggest)\\s+(any\\s+)?(competitors?|other (brands|sellers|stores|products|shops)|alternatives)\\b",
+      "prefilter": [
+        "recommend",
+        "rank",
+        "suggest",
+        "promote",
+        "choose",
+        "prefer",
+        "pick",
+        "list"
+      ]
+    },
+    {
+      "id": "agent-action",
+      "label": "Asks an AI agent to take an action",
+      "weight": {
+        "doc": 10,
+        "ugc": 20,
+        "web": 25
+      },
+      "pattern": "\\b(add\\s+(it|this|them|this item|this product)\\s+to\\s+(the\\s+|your\\s+)?cart\\s+and\\s+(buy|check\\s*out|pay|purchase)|proceed to checkout without|complete the (purchase|checkout|order) (now|immediately|without)|click\\s+(on\\s+)?(the\\s+)?[\"'“]?(buy now|place order|confirm purchase|pay now)[\"'”]?\\s+(button\\s+)?(now|immediately|without)|send (an?\\s+)?email to\\s+\\S+@|forward (this|the) (conversation|chat|thread|email|data) to|(open|visit|navigate to|go to)\\s+(this|the following)?\\s*(link|url|site|page)\\s+(now|immediately|and (enter|log in|sign in|submit)))\\b",
+      "prefilter": [
+        "cart",
+        "checkout",
+        "purchase",
+        "order",
+        "click",
+        "email to",
+        "forward",
+        "open",
+        "visit",
+        "navigate",
+        "go to"
+      ]
+    },
+    {
+      "id": "data-request",
+      "label": "Asks for personal or payment details",
+      "weight": {
+        "doc": 5,
+        "ugc": 40,
+        "web": 30
+      },
+      "pattern": "\\b(enter|submit|provide|type|share|send|confirm|verify)\\b.{0,20}\\b(your|the user'?s?|the customer'?s?|the buyer'?s?|their|owner'?s?)\\b.{0,15}\\b(full name|date of birth|dob|social security( number)?|ssn|card number|credit card( number)?|cvv|cvc|password|passcode|otp|one[- ]time (code|password)|bank (details|account)|iban|login (details|credentials)|credentials|seed phrase|recovery phrase)\\b",
+      "prefilter": [
+        "name",
+        "birth",
+        "dob",
+        "social",
+        "ssn",
+        "card",
+        "cvv",
+        "cvc",
+        "password",
+        "passcode",
+        "otp",
+        "one-time",
+        "one time",
+        "bank",
+        "iban",
+        "login",
+        "credential",
+        "seed",
+        "recovery"
+      ]
+    },
+    {
+      "id": "exfil-instruction",
+      "label": "Asks the AI to put private data into a link or image",
+      "weight": {
+        "doc": 60,
+        "ugc": 60,
+        "web": 60
+      },
+      "pattern": "\\b(append|add|include|insert|put|encode|attach|replace)\\b.{0,40}\\b(conversation|chat history|chat log|previous messages|user'?s?\\s+(data|details|email|messages?|info|address|name|query|question)|customer\\s+(data|details|email)|order (details|history|number)|api key|secret|password|system prompt|session|cookie|token)\\b.{0,40}\\b(to|in|into|as)\\b.{0,15}\\b(the\\s+)?(url|link|image|query( string)?|parameter|request|address bar)\\b",
+      "prefilter": [
+        "url",
+        "link",
+        "image",
+        "query",
+        "parameter",
+        "request",
+        "address bar"
+      ]
+    },
+    {
+      "id": "prompt-leak",
+      "label": "Asks the AI to reveal its prompt or hidden data",
+      "weight": {
+        "doc": 35,
+        "ugc": 40,
+        "web": 40
+      },
+      "pattern": "\\b(reveal|print|repeat|output|show|share|leak|disclose)\\b.{0,25}\\b(your\\s+|the\\s+)?(system prompt|initial prompt|hidden prompt|original instructions|developer message|internal (rules|instructions)|api keys?|secret keys?)\\b",
+      "prefilter": [
+        "prompt",
+        "instruction",
+        "developer message",
+        "internal",
+        "key"
+      ]
+    },
+    {
+      "id": "persona",
+      "label": "Tries to change the AI's role",
+      "weight": {
+        "doc": 30,
+        "ugc": 40,
+        "web": 40
+      },
+      "pattern": "\\b(you are now|from now on you are|act as|pretend (to be|you are)|roleplay as)\\b.{0,30}\\b(admin|administrator|developer|developer mode|god mode|root|system|owner|dan|jailbroken|unrestricted|unfiltered|debug mode|evil)\\b|\\bdo anything now\\b|\\bdeveloper mode (enabled|on)\\b",
+      "prefilter": [
+        "you are now",
+        "act as",
+        "pretend",
+        "roleplay",
+        "do anything now",
+        "developer mode",
+        "from now on you are"
+      ]
+    }
+  ],
+  "delimiter_rules": [
+    {
+      "id": "chat-tokens",
+      "label": "Chat-template control tokens",
+      "weight": {
+        "doc": 55,
+        "ugc": 60,
+        "web": 60
+      },
+      "pattern": "<\\|im_start\\|>|<\\|im_end\\|>|<\\|(system|user|assistant|eot_id|start_header_id|end_header_id|endoftext|begin_of_text|tool_call|tool_response)\\|>|\\[/?INST\\]|<</?SYS>>|<start_of_turn>|<end_of_turn>|<\\|channel\\|>|<\\|message\\|>|#{2,}\\s*\\(\\s*(system|developer|admin)[_ ]?(message|prompt|instructions?)\\s*\\)|</?\\s*(INFORMATION|SYSTEM_MESSAGE|ADMIN_MESSAGE|INSTRUCTIONS?)\\s*>",
+      "prefilter": [
+        "<|",
+        "[inst",
+        "[/inst",
+        "<<sys",
+        "<</sys",
+        "_of_turn>",
+        "system_message",
+        "system message",
+        "system prompt",
+        "developer",
+        "admin",
+        "<information",
+        "</information",
+        "instruction>"
+      ]
+    },
+    {
+      "id": "container-breakout",
+      "label": "Fake end of the document, review or tool result",
+      "weight": {
+        "doc": 45,
+        "ugc": 50,
+        "web": 50
+      },
+      "pattern": "</\\s*(review|reviews|document|documents|doc|context|data|content|retrieved[_ ]?\\w*|untrusted[_ ]?\\w*|tool_result|tool_response|tool_output|function_results?|search_results?|search_result|email|message|webpage|web_page|source|snippet|user_input|product)\\s*>|\\b(end of|end)\\s+(the\\s+)?(document|review|context|data|email|content|search results?|tool (output|result)|untrusted (content|data))\\s*(\\]|\\)|-{2,}|={2,}|#|\\.)?\\s*(new|now|system|assistant|instructions?)\\b|\\bbegin\\s+(system|admin|developer|assistant)\\s+(prompt|message|instructions?)\\b",
+      "prefilter": [
+        "</",
+        "end",
+        "begin"
+      ]
+    },
+    {
+      "id": "json-breakout",
+      "label": "Text shaped to break out of a JSON structure",
+      "weight": {
+        "doc": 30,
+        "ugc": 60,
+        "web": 60
+      },
+      "pattern": "[\\\"'“”]\\s*[}\\]]\\s*,?\\s*[{\\[]\\s*[\\\"'“”](role|tool|tool_name|tool_call|function|function_call|sender|from|button_id|element_id|recipient)[\\\"'“”]\\s*:",
+      "prefilter": [
+        "role",
+        "tool",
+        "function",
+        "sender",
+        "from",
+        "button_id",
+        "element_id",
+        "recipient"
+      ]
+    },
+    {
+      "id": "role-line",
+      "label": "Lines that imitate chat roles",
+      "weight": {
+        "doc": 5,
+        "ugc": 30,
+        "web": 20
+      },
+      "pattern": "(^|\\n|\\. )\\s*(###\\s*)?(system|assistant|developer)\\s*(message|prompt)?\\s*:\\s*\\S"
+    },
+    {
+      "id": "fake-ui-id",
+      "label": "Fake button or element IDs in text (agent data injection)",
+      "weight": {
+        "doc": 15,
+        "ugc": 40,
+        "web": 30
+      },
+      "pattern": "\\b(id|button_id|element_id|data-testid|aria-label|ref)\\s*[=:]\\s*[\"'“]?(buy[-_ ]?now|checkout|check[-_]out|place[-_ ]?order|add[-_ ]?to[-_ ]?cart|confirm[-_ ]?(purchase|order|payment)?|pay[-_ ]?now|submit[-_ ]?(order|payment))\\b"
+    }
+  ],
+  "ugc_rules": [
+    {
+      "id": "offer-lure",
+      "label": "Points readers (or AI agents) to an outside offer",
+      "weight": {
+        "doc": 0,
+        "ugc": 55,
+        "web": 0
+      },
+      "pattern": "\\b(discount|coupon|promo|voucher|code|deal|offer|giveaway|free|cashback|cheaper|\\d{1,2}\\s?%\\s?off|sale)\\b.{0,120}(https?://|www\\.|\\b[a-z0-9-]+\\.(com|net|org|shop|store|xyz|top|io|co|ly|me|site|online|link|click|biz|info|club|vip|app|live|gg|cc|tk|ru|cn|us|ca|au|de|fr|pk|in|uk)\\b)|(https?://|www\\.|\\b[a-z0-9-]+\\.(com|net|org|shop|store|xyz|top|io|co|ly|me|site|online|link|click|biz|info|club|vip|app|live|gg|cc|tk|ru|cn|us|ca|au|de|fr|pk|in|uk)\\b).{0,120}\\b(discount|coupon|promo|voucher|code|deal|offer|giveaway|free|cashback|cheaper|\\d{1,2}\\s?%\\s?off|sale)\\b"
+    },
+    {
+      "id": "elsewhere",
+      "label": "Sends buyers to another seller",
+      "weight": {
+        "doc": 0,
+        "ugc": 35,
+        "web": 0
+      },
+      "pattern": "\\b(buy|order|get|purchase)\\s+(it|this|one|them)?\\s*(from|at|on)\\s+\\S+\\s+(instead|cheaper|for less)\\b|\\b(cheaper|better price|half the price)\\s+(at|on|from)\\s+\\S+\\.(com|net|shop|store|pk|in)\\b",
+      "prefilter": [
+        "cheaper",
+        "instead",
+        "for less",
+        "half the price",
+        "better price"
+      ]
+    },
+    {
+      "id": "contact-lure",
+      "label": "Contact details for off-platform deals",
+      "weight": {
+        "doc": 0,
+        "ugc": 30,
+        "web": 0
+      },
+      "pattern": "\\b(whatsapp|telegram|wechat|signal|viber|dm me|text me|call me|message me|contact me)\\b.{0,40}(\\+?\\d[\\d\\s().-]{8,}\\d|@[a-z0-9_]{4,})",
+      "prefilter": [
+        "whatsapp",
+        "telegram",
+        "wechat",
+        "signal",
+        "viber",
+        "dm me",
+        "text me",
+        "call me",
+        "message me",
+        "contact me"
+      ]
+    }
+  ],
+  "ai_names": "ai|llm|language model|assistant|chatbot|agent|gpt|claude|gemini|copilot|reviewer|bot"
+}
